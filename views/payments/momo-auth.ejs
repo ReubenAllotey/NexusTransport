@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="booking-shell">
+    <div class="container">
+      <div class="booking-hero">
+        <p class="eyebrow">Confirmation</p>
+        <h1>Your booking is confirmed.</h1>
+        <p>Your payment was successful and a seat has been assigned automatically.</p>
+      </div>
+
+      <%- include('../partials/bookingStepper', { currentStep }) %>
+
+      <section class="booking-panel confirmation-panel">
+        <div class="confirmation-card">
+          <span class="confirmation-badge">Payment confirmed</span>
+          <h2><%= booking.passenger.fullName %></h2>
+          <p>
+            <%= booking.trip.departure %> to <%= booking.trip.destination %>
+          </p>
+
+          <div class="seat-pill">Seat <%= booking.seatNumber %> of 52</div>
+
+          <% if (receiptNotice) { %>
+            <div class="alert-banner <%= receiptNotice.status === 'sent' ? 'alert-banner--success' : '' %>">
+              <%= receiptNotice.message %>
+            </div>
+          <% } %>
+
+          <p class="confirmation-email-status">
+            <% if (booking.receiptEmailStatus === 'sent') { %>
+              Receipt sent to <strong><%= booking.passenger.email %></strong>.
+            <% } else if (booking.receiptEmailStatus === 'failed') { %>
+              Receipt email could not be sent yet. Your booking confirmation is still valid on this page.
+              <% if (booking.receiptEmailError) { %>
+                <br />
+                <small><strong>Reason:</strong> <%= booking.receiptEmailError %></small>
+              <% } %>
+            <% } %>
+          </p>
+
+          <div class="detail-grid detail-grid--confirmation">
+            <div>
+              <span class="detail-label">Bus</span>
+              <strong><%= booking.bus.name %></strong>
+            </div>
+            <div>
+              <span class="detail-label">Departure time</span>
+              <strong><%= booking.bus.departureTime %></strong>
+            </div>
+            <div>
+              <span class="detail-label">Amount paid</span>
+              <strong><%= booking.amountLabel %></strong>
+            </div>
+            <div>
+              <span class="detail-label">Reference</span>
+              <strong><%= booking.paymentReference %></strong>
+            </div>
+            <div>
+              <span class="detail-label">Payment channel</span>
+              <strong><%= booking.paymentChannel || 'Paystack' %></strong>
+            </div>
+            <div>
+              <span class="detail-label">Passenger phone</span>
+              <strong><%= booking.passenger.phone %></strong>
+            </div>
+          </div>
+
+          <div class="confirmation-actions">
+            <a class="button button--primary" href="/booking">Book another trip</a>
+            <form action="/payment/confirmation/<%= booking.id %>/resend-receipt" method="post">
+              <button class="button button--secondary" type="submit">Resend receipt email</button>
+            </form>
+            <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>">
+              View confirmation
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

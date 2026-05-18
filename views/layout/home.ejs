@@ -1,0 +1,179 @@
+<%- include('../partials/header') %>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Vacation and reopening transport for students</p>
+        <h1>Stress-Free Travel Starts Here.</h1>
+        <p class="hero__lead">
+          Seamlessly book your campus bus for vacations and reopening with no queues and no hassle.
+        </p>
+
+        <div class="hero-actions">
+          <a class="button button--primary" href="/booking">Start booking</a>
+          <a class="button button--secondary" href="#routes">Explore routes</a>
+        </div>
+
+        <div class="hero__highlights">
+          <span>Online payments</span>
+          <span>Student manifests</span>
+          <span>Campus pickup and drop</span>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-card-container">
+          <p class="hero-card__eyebrow">Quick booking</p>
+          <h2>Book Your Trip</h2>
+          <p class="hero-card__intro">
+            Choose your pickup and destination, then continue to the booking page in seconds.
+          </p>
+
+          <form action="/booking/select-bus" method="post">
+            <div class="hero-card-container-sub-1">
+              <label for="From">From</label>
+              <select name="departure" id="From" required>
+                <option value="">Select Your Departure Location</option>
+                <% locations.forEach((location) => { %>
+                  <option value="<%= location %>"><%= location %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="hero-card-container-sub-1">
+              <label for="To">To</label>
+              <select name="destination" id="To" required>
+                <option value="">Select Your Destination Location</option>
+                <% locations.forEach((location) => { %>
+                  <option value="<%= location %>"><%= location %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <button class="main-2-btn button button--primary" type="submit">
+              Search Available Buses
+            </button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="stats-strip">
+    <div class="container stats-strip__grid">
+      <% serviceStats.forEach((stat) => { %>
+        <article class="stat-card">
+          <strong><%= stat.value %></strong>
+          <span><%= stat.label %></span>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+
+  <section class="section" id="routes">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">Popular Routes</p>
+        <h2>Where Are You Headed Next?</h2>
+        <p>
+          Discover top student travel routes, check seat availability, and book your trip in just a few clicks.
+        </p>
+      </div>
+
+      <div class="route-grid">
+        <% featuredRoutes.forEach((route) => { %>
+          <article class="route-card">
+            <p class="route-card__window"><%= route.window %></p>
+            <h3><%= route.origin %> to <%= route.destination %></h3>
+            <div class="route-card__meta">
+              <span><%= route.duration %></span>
+              <span><%= route.price %></span>
+            </div>
+            <p class="route-card__seats"><%= route.seats %></p>
+          </article>
+        <% }) %>
+      </div>
+
+      <div class="section-actions">
+        <a class="button button--primary" href="/booking">View all destinations</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--contrast" id="how-it-works">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">How it works</p>
+        <h2>A seamless booking experience from start to finish.</h2>
+        <p>Search your route, confirm your details, and secure your seat in minutes.</p>
+      </div>
+
+      <div class="step-grid">
+        <% travelSteps.forEach((item) => { %>
+          <article class="step-card">
+            <p class="step-card__number"><%= item.step %></p>
+            <h3><%= item.title %></h3>
+            <p><%= item.description %></p>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="safety">
+    <div class="container safety-panel">
+      <div class="safety-panel__copy">
+        <p class="eyebrow">Safe & Reliable</p>
+        <h2>Everything you need to organize student travel in one place.</h2>
+        <p>
+          Stay informed and in control with clear trip updates, easy payment tracking, and reliable coordination so every travel day feels smooth and stress-free.
+        </p>
+      </div>
+
+      <div class="safety-panel__notes">
+        <div class="note-card">
+          <h3>Student Safety First</h3>
+          <p>Trained drivers and secure routes ensure peace of mind for students and guardians.</p>
+        </div>
+        <div class="note-card">
+          <h3>Student-Friendly Comfort</h3>
+          <p>Spacious seats, study-friendly lighting, and a relaxing ride designed for students.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">Got Questions?</p>
+        <h2>We've got answers to help you book with confidence.</h2>
+      </div>
+
+      <div class="faq-grid">
+        <% faqs.forEach((faq) => { %>
+          <article class="faq-card">
+            <h3><%= faq.question %></h3>
+            <p><%= faq.answer %></p>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cta">
+    <div class="container callout">
+      <div>
+        <p class="eyebrow">Start Your Journey</p>
+        <h2>Plan your campus travel with confidence.</h2>
+        <p>
+          Fast booking, reliable transport, and everything you need in one place.
+        </p>
+      </div>
+      <a class="button button--primary" href="/booking">Book now</a>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

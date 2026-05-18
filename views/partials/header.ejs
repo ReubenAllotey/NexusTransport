@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Student-friendly transport booking for vacation travel and return-to-campus bus schedules."
+    />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body class="page page-<%= page %>">
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="/" aria-label="<%= brandName %> home">
+          <span class="brand-mark">NXT</span>
+          <span class="brand__text"><%= brandName %></span>
+        </a>
+
+        <button
+          class="site-header__menu"
+          type="button"
+          aria-label="Toggle navigation"
+          aria-expanded="false"
+          aria-controls="site-header-actions"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z" />
+          </svg>
+        </button>
+
+        <div class="site-header__actions" id="site-header-actions">
+          <nav class="site-nav" aria-label="Primary">
+            <a class="<%= page === 'home' ? 'is-active' : '' %>" href="/"
+              >Home</a
+            >
+            <a
+              class="<%= page === 'contact' ? 'is-active' : '' %>"
+              href="/contact"
+              >Contact</a
+            >
+            <a
+              class="<%= page === 'terms' ? 'is-active' : '' %>"
+              href="/termsandconditions"
+            >
+              Terms & Conditions
+            </a>
+          </nav>
+
+          <a class="button button--nav" href="/booking">Book a Bus</a>
+        </div>
+      </div>
+    </header>
+  </body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body class="page page-<%= page %>">
+    <%
+      const bookingRouteOptions = Array.from(
+        new Set(
+          dashboardData.allBookings.map(
+            (booking) => `${booking.trip.departure} to ${booking.trip.destination}`,
+          ),
+        ),
+      ).sort((left, right) => left.localeCompare(right));
+      const getReceiptLabel = (booking) => {
+        if (booking.paymentStatus !== "paid") {
+          return "Awaiting payment";
+        }
+
+        if (booking.receiptEmailStatus === "sent") {
+          return "Receipt sent";
+        }
+
+        if (booking.receiptEmailStatus === "failed") {
+          return "Receipt failed";
+        }
+
+        return "Receipt pending";
+      };
+    %>
+    <main class="admin-dashboard">
+      <aside class="admin-dashboard__sidebar">
+        <div class="admin-dashboard__brand">Nexus Admin</div>
+
+        <nav class="admin-dashboard__nav" aria-label="Admin navigation">
+          <a class="admin-dashboard__nav-link" href="/admin/dashboard">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Zm2 1V19h2.5v-6h7v6H18v-7.5L12 6.8 6 11.5Z"/></svg>
+            </span>
+            <span>Dashboard</span>
+          </a>
+          <a class="admin-dashboard__nav-link" href="/admin/buses">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+            </span>
+            <span>Bus Management</span>
+          </a>
+          <a class="admin-dashboard__nav-link is-active" href="/admin/bookings">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v10A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10A2.5 2.5 0 0 1 5.5 5H7V3Zm11.5 7h-13v7.5a.5.5 0 0 0 .5.5h12.5a.5.5 0 0 0 .5-.5V10Zm-13-2h13V7.5a.5.5 0 0 0-.5-.5h-1V9h-2V7H9V9H7V7H6a.5.5 0 0 0-.5.5V8Z"/></svg>
+            </span>
+            <span>Bookings</span>
+          </a>
+        </nav>
+
+        <form action="/admin/logout" method="post" class="admin-dashboard__logout-wrap">
+          <button class="admin-dashboard__logout" type="submit">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a1 1 0 0 1 0 2H6v12h4a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5Zm6.3 3.3a1 1 0 0 1 1.4 0l4.01 4a1 1 0 0 1 0 1.4l-4 4.01a1 1 0 0 1-1.42-1.42L18.59 13H9a1 1 0 1 1 0-2h9.59l-2.3-2.29a1 1 0 0 1 0-1.41Z"/></svg>
+            </span>
+            <span>Logout</span>
+          </button>
+        </form>
+      </aside>
+
+      <section class="admin-dashboard__workspace">
+        <header class="admin-dashboard__header">
+          <button class="admin-dashboard__menu" type="button" aria-label="Toggle admin menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg>
+          </button>
+
+          <div class="admin-dashboard__header-right">
+            <span class="admin-dashboard__notify">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v2.43c0 .8.32 1.56.88 2.12l.71.71c.63.63.18 1.74-.71 1.74H6.12c-.89 0-1.34-1.11-.71-1.74l.71-.71A3 3 0 0 0 7 10.43V8a5 5 0 0 1 5-5Zm0 18a3 3 0 0 1-2.82-2h5.64A3 3 0 0 1 12 21Z"/></svg>
+              <span class="admin-dashboard__notify-dot"></span>
+            </span>
+
+            <div class="admin-dashboard__user">
+              <span class="admin-dashboard__user-avatar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Zm0-8a2 2 0 1 1-2 2 2 2 0 0 1 2-2Z"/></svg>
+              </span>
+              <span>Admin User</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="admin-dashboard__content">
+          <section class="admin-bookings__hero">
+            <h1>Booking Management</h1>
+          </section>
+
+          <!-- <div class="admin-bookings__notice">
+            <span class="admin-bookings__notice-dot"></span>
+            <p>Live booking records update here as students complete the booking flow.</p>
+          </div> -->
+
+          <section class="admin-bookings__filters">
+            <label class="admin-bookings__search">
+              <span class="admin-bookings__search-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.32l4.39 4.39 1.41-1.41-4.39-4.39A8 8 0 0 0 10 2Z"/></svg>
+              </span>
+              <input
+                id="booking-search"
+                type="search"
+                placeholder="Search by passenger name, email or phone"
+                autocomplete="off"
+              />
+            </label>
+
+            <label class="admin-bookings__route-filter">
+              <span class="admin-bookings__filter-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5Zm4.4 2 4.6 5.25L16.6 7H7.4Z"/></svg>
+              </span>
+              <select id="booking-route-filter">
+                <option value="all">All Routes</option>
+                <% bookingRouteOptions.forEach((routeLabel) => { %>
+                  <option value="<%= routeLabel %>"><%= routeLabel %></option>
+                <% }) %>
+              </select>
+            </label>
+          </section>
+
+          <section class="admin-bookings__table-shell">
+            <div class="admin-bookings__table-header">
+              <span>Passenger</span>
+              <span>Bus & Route</span>
+              <span>Seat</span>
+              <span>Booked On</span>
+              <span>Departure Date</span>
+              <span>Status</span>
+              <span>Actions</span>
+            </div>
+
+            <div class="admin-bookings__rows <%= dashboardData.allBookings.length ? '' : 'admin-bookings__rows--hidden' %>" id="booking-rows">
+              <% dashboardData.allBookings.forEach((booking) => { %>
+                <article
+                  class="admin-bookings__row"
+                  data-search-value="<%= `${booking.passenger.fullName} ${booking.passenger.email} ${booking.passenger.phone}`.toLowerCase() %>"
+                  data-route-label="<%= `${booking.trip.departure} to ${booking.trip.destination}` %>"
+                >
+                  <div>
+                    <strong><%= booking.passenger.fullName %></strong>
+                    <small><%= booking.passenger.email %></small>
+                    <small><%= booking.passenger.phone %></small>
+                  </div>
+                  <div>
+                    <strong><%= booking.bus.name %></strong>
+                    <small><%= booking.trip.departure %> to <%= booking.trip.destination %></small>
+                  </div>
+                  <div>
+                    <span class="admin-bookings__seat-pill <%= booking.seatNumber ? '' : 'admin-bookings__seat-pill--pending' %>">
+                      <%= booking.seatNumber ? `Seat ${booking.seatNumber}` : 'Pending' %>
+                    </span>
+                  </div>
+                  <div>
+                    <span><%= new Date(booking.createdAt).toLocaleDateString('en-GB') %></span>
+                    <small><%= new Date(booking.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) %></small>
+                  </div>
+                  <div>
+                    <span><%= booking.bus.pickupDate || 'Not set' %></span>
+                    <small><%= booking.bus.departureTime %></small>
+                  </div>
+                  <div>
+                    <span class="admin-bookings__status <%= booking.paymentStatus === 'paid' ? 'admin-bookings__status--success' : 'admin-bookings__status--pending' %>">
+                      <%= booking.paymentStatus === 'paid' ? 'Confirmed' : 'Pending' %>
+                    </span>
+                  </div>
+                  <div class="admin-bookings__actions">
+                    <a href="mailto:<%= booking.passenger.email %>">Email</a>
+                    <a href="tel:<%= booking.passenger.phone %>">Call</a>
+                    <% if (booking.paymentStatus === "paid") { %>
+                      <button
+                        class="admin-bookings__action-button"
+                        type="button"
+                        data-resend-receipt
+                        data-booking-id="<%= booking.id %>"
+                      >
+                        Resend receipt
+                      </button>
+                    <% } %>
+                    <small
+                      class="admin-bookings__email-state <%= booking.receiptEmailStatus === 'sent' ? 'admin-bookings__email-state--sent' : booking.receiptEmailStatus === 'failed' ? 'admin-bookings__email-state--failed' : '' %>"
+                      data-email-status
+                    >
+                      <%= getReceiptLabel(booking) %>
+                    </small>
+                  </div>
+                </article>
+              <% }) %>
+            </div>
+
+            <div class="admin-bookings__empty <%= dashboardData.allBookings.length ? 'admin-bookings__empty--hidden' : '' %>" id="booking-empty-state">
+              <span class="admin-bookings__empty-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v10A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10A2.5 2.5 0 0 1 5.5 5H7V3Zm11.5 7h-13v7.5a.5.5 0 0 0 .5.5h12.5a.5.5 0 0 0 .5-.5V10Zm-13-2h13V7.5a.5.5 0 0 0-.5-.5h-1V9h-2V7H9V9H7V7H6a.5.5 0 0 0-.5.5V8Z"/></svg>
+              </span>
+              <h2>No bookings found</h2>
+              <p>There are no bookings in the system yet</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="/js/adminMenu.js"></script>
+    <script>
+      (() => {
+        const searchInput = document.getElementById("booking-search");
+        const routeFilter = document.getElementById("booking-route-filter");
+        const rows = Array.from(document.querySelectorAll(".admin-bookings__row"));
+        const rowsWrap = document.getElementById("booking-rows");
+        const emptyState = document.getElementById("booking-empty-state");
+        const getEmailStatusLabel = (status) => {
+          if (status === "sent") {
+            return "Receipt sent";
+          }
+
+          if (status === "failed") {
+            return "Receipt failed";
+          }
+
+          return "Receipt pending";
+        };
+
+        function updateEmptyState() {
+          const hasVisibleRows = rows.some((row) => !row.classList.contains("admin-bookings__row--hidden"));
+
+          rowsWrap.classList.toggle("admin-bookings__rows--hidden", !hasVisibleRows);
+          emptyState.classList.toggle("admin-bookings__empty--hidden", hasVisibleRows);
+        }
+
+        function applyFilters() {
+          const searchTerm = searchInput.value.trim().toLowerCase();
+          const selectedRoute = routeFilter.value;
+
+          rows.forEach((row) => {
+            const matchesSearch = row.dataset.searchValue.includes(searchTerm);
+            const matchesRoute =
+              selectedRoute === "all" || row.dataset.routeLabel === selectedRoute;
+
+            row.classList.toggle("admin-bookings__row--hidden", !(matchesSearch && matchesRoute));
+          });
+
+          updateEmptyState();
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+        routeFilter.addEventListener("change", applyFilters);
+        rowsWrap.addEventListener("click", async (event) => {
+          const resendButton = event.target.closest("[data-resend-receipt]");
+
+          if (!resendButton) {
+            return;
+          }
+
+          const bookingRow = resendButton.closest(".admin-bookings__row");
+          const emailStatus = bookingRow?.querySelector("[data-email-status]");
+          const bookingId = resendButton.dataset.bookingId;
+
+          if (!bookingRow || !emailStatus || !bookingId) {
+            return;
+          }
+
+          const previousText = resendButton.textContent;
+          resendButton.disabled = true;
+          resendButton.textContent = "Sending...";
+
+          try {
+            const response = await fetch(`/admin/bookings/${encodeURIComponent(bookingId)}/resend-receipt`, {
+              method: "POST",
+              headers: {
+                Accept: "application/json",
+              },
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.ok) {
+              throw new Error(result.message || "Unable to resend the receipt email right now.");
+            }
+
+            emailStatus.textContent = getEmailStatusLabel(result.receiptEmailStatus);
+            emailStatus.classList.remove("admin-bookings__email-state--failed");
+            emailStatus.classList.add("admin-bookings__email-state--sent");
+            window.alert(result.message);
+          } catch (error) {
+            emailStatus.textContent = "Receipt failed";
+            emailStatus.classList.remove("admin-bookings__email-state--sent");
+            emailStatus.classList.add("admin-bookings__email-state--failed");
+            window.alert(error.message || "Unable to resend the receipt email right now.");
+          } finally {
+            resendButton.disabled = false;
+            resendButton.textContent = previousText;
+          }
+        });
+        updateEmptyState();
+      })();
+    </script>
+  </body>
+</html>

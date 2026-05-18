@@ -1,0 +1,13 @@
+<section class="booking-stepper-wrap">
+  <div class="booking-stepper">
+    <% const steps = ['Trip Details', 'Select Bus', 'Passenger', 'Payment', 'Confirmation']; %>
+    <% steps.forEach((label, index) => { %>
+      <% const stepNumber = index + 1; %>
+      <% const stepState = currentStep > stepNumber ? 'is-complete' : currentStep === stepNumber ? 'is-active' : 'is-pending'; %>
+      <div class="step-item <%= stepState %>">
+        <div class="step-item__circle"><%= stepNumber %></div>
+        <div class="step-item__label"><%= label %></div>
+      </div>
+    <% }) %>
+  </div>
+</section>

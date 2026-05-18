@@ -1,0 +1,31 @@
+{
+  "name": "y",
+  "version": "1.0.0",
+  "description": "campus transportation booking website ",
+  "homepage": "https://github.com/ReubenAllotey/project_baseLearning#readme",
+  "bugs": {
+    "url": "https://github.com/ReubenAllotey/project_baseLearning/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ReubenAllotey/project_baseLearning.git"
+  },
+  "license": "ISC",
+  "author": "Reuben",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node servers/server.js",
+    "dev": "node --watch servers/server.js",
+    "db:check": "node scripts/checkDatabase.js",
+    "db:init": "node scripts/initDatabase.js",
+    "email:check": "node scripts/checkEmail.js",
+    "test": "echo \"No tests configured yet\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.105.4",
+    "ejs": "^5.0.2",
+    "express": "^5.2.1",
+    "nodemailer": "^8.0.7"
+  }
+}

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body class="page page-<%= page %>">
+    <main class="admin-dashboard">
+      <aside class="admin-dashboard__sidebar">
+        <div class="admin-dashboard__brand">Nexus Admin</div>
+
+        <nav class="admin-dashboard__nav" aria-label="Admin navigation">
+          <a class="admin-dashboard__nav-link" href="/admin/dashboard">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Zm2 1V19h2.5v-6h7v6H18v-7.5L12 6.8 6 11.5Z"/></svg>
+            </span>
+            <span>Dashboard</span>
+          </a>
+          <a class="admin-dashboard__nav-link is-active" href="/admin/buses">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+            </span>
+            <span>Bus Management</span>
+          </a>
+          <a class="admin-dashboard__nav-link" href="/admin/bookings">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v10A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10A2.5 2.5 0 0 1 5.5 5H7V3Zm11.5 7h-13v7.5a.5.5 0 0 0 .5.5h12.5a.5.5 0 0 0 .5-.5V10Zm-13-2h13V7.5a.5.5 0 0 0-.5-.5h-1V9h-2V7H9V9H7V7H6a.5.5 0 0 0-.5.5V8Z"/></svg>
+            </span>
+            <span>Bookings</span>
+          </a>
+        </nav>
+
+        <form action="/admin/logout" method="post" class="admin-dashboard__logout-wrap">
+          <button class="admin-dashboard__logout" type="submit">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a1 1 0 0 1 0 2H6v12h4a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5Zm6.3 3.3a1 1 0 0 1 1.4 0l4.01 4a1 1 0 0 1 0 1.4l-4 4.01a1 1 0 0 1-1.42-1.42L18.59 13H9a1 1 0 1 1 0-2h9.59l-2.3-2.29a1 1 0 0 1 0-1.41Z"/></svg>
+            </span>
+            <span>Logout</span>
+          </button>
+        </form>
+      </aside>
+
+      <section class="admin-dashboard__workspace">
+        <header class="admin-dashboard__header">
+          <button class="admin-dashboard__menu" type="button" aria-label="Toggle admin menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg>
+          </button>
+
+          <div class="admin-dashboard__header-right">
+            <span class="admin-dashboard__notify">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v2.43c0 .8.32 1.56.88 2.12l.71.71c.63.63.18 1.74-.71 1.74H6.12c-.89 0-1.34-1.11-.71-1.74l.71-.71A3 3 0 0 0 7 10.43V8a5 5 0 0 1 5-5Zm0 18a3 3 0 0 1-2.82-2h5.64A3 3 0 0 1 12 21Z"/></svg>
+              <span class="admin-dashboard__notify-dot"></span>
+            </span>
+
+            <div class="admin-dashboard__user">
+              <span class="admin-dashboard__user-avatar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Zm0-8a2 2 0 1 1-2 2 2 2 0 0 1 2-2Z"/></svg>
+              </span>
+              <span>Admin User</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="admin-dashboard__content">
+          <section class="admin-buses__hero">
+            <h1>Bus Management</h1>
+            <button class="admin-dashboard__action admin-buses__open-modal" type="button" data-modal-open>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v14h-2V5Zm-6 6h14v2H5v-2Z"/></svg>
+              <span>Add New Bus</span>
+            </button>
+          </section>
+
+          <section class="admin-buses__filters">
+            <label class="admin-buses__search">
+              <span class="admin-buses__search-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0-2a8 8 0 1 0 4.9 14.32l4.39 4.39 1.41-1.41-4.39-4.39A8 8 0 0 0 10 2Z"/></svg>
+              </span>
+              <input
+                id="bus-search"
+                type="search"
+                placeholder="Search buses by name or route"
+                autocomplete="off"
+              />
+            </label>
+
+            <label class="admin-buses__route-filter">
+              <span class="admin-buses__filter-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5Zm4.4 2 4.6 5.25L16.6 7H7.4Z"/></svg>
+              </span>
+              <select id="bus-route-filter">
+                <option value="all">All Routes</option>
+                <% adminRouteOptions.forEach((routeLabel) => { %>
+                  <option value="<%= routeLabel %>"><%= routeLabel %></option>
+                <% }) %>
+              </select>
+            </label>
+          </section>
+
+          <section class="admin-buses__list admin-buses__list--hidden" id="bus-list"></section>
+
+          <section class="admin-buses__empty-state" id="bus-empty-state">
+            <span class="admin-buses__empty-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+            </span>
+            <h2>No buses found</h2>
+            <p>Get started by adding your first bus</p>
+            <button class="button button--primary admin-buses__empty-action" type="button" data-modal-open>
+              Add New Bus
+            </button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div class="admin-modal admin-modal--hidden" id="bus-modal" aria-hidden="true">
+      <div class="admin-modal__backdrop" data-modal-close></div>
+      <section class="admin-modal__panel" role="dialog" aria-modal="true" aria-labelledby="bus-modal-title">
+        <div class="admin-modal__header">
+          <h2 id="bus-modal-title">Add New Bus</h2>
+          <button class="admin-modal__close" type="button" aria-label="Close modal" data-modal-close>
+            &times;
+          </button>
+        </div>
+
+        <form class="admin-modal__form" id="bus-form">
+          <p class="admin-modal__error admin-modal__error--hidden" id="bus-form-error"></p>
+
+          <div class="admin-modal__field">
+            <label for="bus-name">Bus Name</label>
+            <input id="bus-name" name="name" type="text" placeholder="e.g. Express Deluxe" required />
+          </div>
+
+          <div class="admin-modal__field">
+            <label for="bus-type">Bus Type</label>
+            <select id="bus-type" name="type" required>
+              <option value="Standard">Standard</option>
+              <option value="Executive">Executive</option>
+              <option value="VIP">VIP</option>
+            </select>
+          </div>
+
+          <div class="admin-modal__grid">
+            <div class="admin-modal__field">
+              <label for="bus-from">From</label>
+              <select id="bus-from" name="from" required>
+                <option value="">Select a location</option>
+                <% adminLocations.forEach((location) => { %>
+                  <option value="<%= location %>"><%= location %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="admin-modal__field">
+              <label for="bus-to">To</label>
+              <select id="bus-to" name="to" required>
+                <option value="">Select a location</option>
+                <% adminLocations.forEach((location) => { %>
+                  <option value="<%= location %>"><%= location %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-modal__grid">
+            <div class="admin-modal__field">
+              <label for="bus-departure-time">Departure Time</label>
+              <input
+                id="bus-departure-time"
+                name="departureTime"
+                type="text"
+                placeholder="e.g. 08:00 AM"
+                required
+              />
+            </div>
+
+            <div class="admin-modal__field">
+              <label for="bus-pickup-date">Pickup Date</label>
+              <input id="bus-pickup-date" name="pickupDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="admin-modal__grid">
+            <div class="admin-modal__field">
+              <label for="bus-price">Price (GHC)</label>
+              <input id="bus-price" name="price" type="number" min="0" step="0.01" placeholder="e.g. 80" required />
+            </div>
+
+            <div class="admin-modal__field">
+              <label for="bus-total-seats">Total Seats</label>
+              <input id="bus-total-seats" name="totalSeats" type="number" min="1" value="53" required />
+            </div>
+          </div>
+
+          <button class="admin-modal__submit" type="submit">Add Bus</button>
+        </form>
+      </section>
+    </div>
+
+    <script src="/js/adminMenu.js"></script>
+    <script>
+      (() => {
+        const modal = document.getElementById("bus-modal");
+        const form = document.getElementById("bus-form");
+        const formError = document.getElementById("bus-form-error");
+        const list = document.getElementById("bus-list");
+        const emptyState = document.getElementById("bus-empty-state");
+        const searchInput = document.getElementById("bus-search");
+        const routeFilter = document.getElementById("bus-route-filter");
+        const openButtons = document.querySelectorAll("[data-modal-open]");
+        const closeButtons = document.querySelectorAll("[data-modal-close]");
+        const buses = <%- JSON.stringify(adminBuses) %>;
+
+        function showFormError(message) {
+          formError.textContent = message;
+          formError.classList.remove("admin-modal__error--hidden");
+        }
+
+        function clearFormError() {
+          formError.textContent = "";
+          formError.classList.add("admin-modal__error--hidden");
+        }
+
+        function updateEmptyState() {
+          const cards = list.querySelectorAll(".admin-bus-card:not(.admin-bus-card--hidden)");
+          const hasVisibleCards = cards.length > 0;
+
+          list.classList.toggle("admin-buses__list--hidden", !hasVisibleCards);
+          emptyState.classList.toggle("admin-buses__empty-state--hidden", hasVisibleCards);
+        }
+
+        function closeModal() {
+          clearFormError();
+          modal.classList.add("admin-modal--hidden");
+          modal.setAttribute("aria-hidden", "true");
+        }
+
+        function openModal() {
+          clearFormError();
+          modal.classList.remove("admin-modal--hidden");
+          modal.setAttribute("aria-hidden", "false");
+          document.getElementById("bus-name").focus();
+        }
+
+        function updateRouteOptions() {
+          const selectedValue = routeFilter.value;
+          const routeLabels = Array.from(new Set(buses.map((bus) => bus.routeLabel))).sort((left, right) =>
+            left.localeCompare(right),
+          );
+
+          routeFilter.innerHTML = '<option value="all">All Routes</option>';
+          routeLabels.forEach((routeLabel) => {
+            const option = document.createElement("option");
+            option.value = routeLabel;
+            option.textContent = routeLabel;
+            routeFilter.appendChild(option);
+          });
+
+          routeFilter.value = routeLabels.includes(selectedValue) || selectedValue === "all"
+            ? selectedValue
+            : "all";
+        }
+
+        function applyFilters() {
+          const searchTerm = searchInput.value.trim().toLowerCase();
+          const selectedRoute = routeFilter.value;
+
+          list.querySelectorAll(".admin-bus-card").forEach((card) => {
+            const matchesSearch = card.dataset.searchValue.includes(searchTerm);
+            const matchesRoute =
+              selectedRoute === "all" || card.dataset.routeLabel === selectedRoute;
+
+            card.classList.toggle("admin-bus-card--hidden", !(matchesSearch && matchesRoute));
+          });
+
+          updateEmptyState();
+        }
+
+        function createBusCard(bus) {
+          const card = document.createElement("article");
+          card.className = "admin-bus-card";
+          card.dataset.busId = bus.id;
+          card.dataset.searchValue = `${bus.name} ${bus.routeLabel}`.toLowerCase();
+          card.dataset.routeLabel = bus.routeLabel;
+
+          card.innerHTML = `
+            <div class="admin-bus-card__top">
+              <div>
+                <p class="admin-bus-card__type">${bus.type}</p>
+                <h3>${bus.name}</h3>
+                <p class="admin-bus-card__route">${bus.routeLabel}</p>
+              </div>
+              <div class="admin-bus-card__actions">
+                <span class="admin-bus-card__price">GHC ${bus.price}</span>
+                <button class="admin-bus-card__remove" type="button" data-remove-bus>Remove</button>
+              </div>
+            </div>
+            <div class="admin-bus-card__meta">
+              <div>
+                <span class="detail-label">Departure</span>
+                <strong>${bus.departureTime}</strong>
+              </div>
+              <div>
+                <span class="detail-label">Pickup Date</span>
+                <strong>${bus.pickupDate}</strong>
+              </div>
+              <div>
+                <span class="detail-label">Seats</span>
+                <strong>${bus.totalSeats}</strong>
+              </div>
+            </div>
+          `;
+
+          list.prepend(card);
+        }
+
+        function renderInitialBuses() {
+          list.innerHTML = "";
+          updateRouteOptions();
+          buses
+            .slice()
+            .reverse()
+            .forEach((bus) => {
+              createBusCard({
+                ...bus,
+                totalSeats: bus.capacity,
+                price: Number(bus.price).toFixed(2),
+              });
+            });
+        }
+
+        openButtons.forEach((button) => {
+          button.addEventListener("click", openModal);
+        });
+
+        closeButtons.forEach((button) => {
+          button.addEventListener("click", closeModal);
+        });
+
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) {
+            closeModal();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !modal.classList.contains("admin-modal--hidden")) {
+            closeModal();
+          }
+        });
+
+        searchInput.addEventListener("input", applyFilters);
+        routeFilter.addEventListener("change", applyFilters);
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          clearFormError();
+
+          const formData = new FormData(form);
+          const from = String(formData.get("from"));
+          const to = String(formData.get("to"));
+
+          if (from === to) {
+            showFormError("Departure and destination cannot be the same.");
+            return;
+          }
+
+          fetch("/admin/buses", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              name: String(formData.get("name")),
+              type: String(formData.get("type")),
+              from,
+              to,
+              departureTime: String(formData.get("departureTime")),
+              pickupDate: String(formData.get("pickupDate")),
+              price: String(formData.get("price")),
+              totalSeats: String(formData.get("totalSeats")),
+            }),
+          })
+            .then(async (response) => {
+              const result = await response.json();
+
+              if (!response.ok) {
+                throw new Error(result.errorMessage || "Unable to add bus.");
+              }
+
+              return result.bus;
+            })
+            .then((bus) => {
+              buses.unshift(bus);
+              createBusCard({
+                ...bus,
+                totalSeats: bus.capacity,
+                price: Number(bus.price).toFixed(2),
+              });
+              updateRouteOptions();
+              form.reset();
+              document.getElementById("bus-total-seats").value = "53";
+              closeModal();
+              applyFilters();
+            })
+            .catch((error) => {
+              showFormError(error.message || "Unable to add bus right now.");
+            });
+        });
+
+        list.addEventListener("click", (event) => {
+          const removeButton = event.target.closest("[data-remove-bus]");
+
+          if (!removeButton) {
+            return;
+          }
+
+          const card = removeButton.closest(".admin-bus-card");
+
+          if (!card) {
+            return;
+          }
+
+          const busId = card.dataset.busId;
+
+          if (!busId || !window.confirm("Remove this bus from the system?")) {
+            return;
+          }
+
+          fetch(`/admin/buses/${encodeURIComponent(busId)}`, {
+            method: "DELETE",
+            headers: {
+              Accept: "application/json",
+            },
+          })
+            .then(async (response) => {
+              const result = await response.json();
+
+              if (!response.ok) {
+                throw new Error(result.errorMessage || "Unable to remove bus.");
+              }
+
+              return result.removedBus;
+            })
+            .then(() => {
+              const busIndex = buses.findIndex((bus) => bus.id === busId);
+
+              if (busIndex >= 0) {
+                buses.splice(busIndex, 1);
+              }
+
+              card.remove();
+              updateRouteOptions();
+              applyFilters();
+            })
+            .catch((error) => {
+              window.alert(error.message || "Unable to remove bus right now.");
+            });
+        });
+
+        renderInitialBuses();
+        updateEmptyState();
+        applyFilters();
+      })();
+    </script>
+  </body>
+</html>

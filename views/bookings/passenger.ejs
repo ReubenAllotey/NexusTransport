@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="booking-shell">
+    <div class="container">
+      <div class="booking-hero">
+        <p class="eyebrow">Passenger Details</p>
+        <h1>Tell us who is traveling.</h1>
+        <p>Add the passenger and emergency contact details before moving to payment.</p>
+      </div>
+
+      <%- include('../partials/bookingStepper', { currentStep }) %>
+
+      <section class="booking-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Passenger Form</p>
+              <h2>Enter traveler information</h2>
+            </div>
+          </div>
+
+          <% if (errorMessage) { %>
+            <div class="alert-banner"><%= errorMessage %></div>
+          <% } %>
+
+          <form class="booking-form" action="/passenger/payment" method="post">
+            <input type="hidden" name="departure" value="<%= tripDetails.departure %>" />
+            <input type="hidden" name="destination" value="<%= tripDetails.destination %>" />
+            <input type="hidden" name="busId" value="<%= selectedBus.id %>" />
+
+            <div class="trip-grid trip-grid--two">
+              <div class="input-group">
+                <label for="fullName">Full name</label>
+                <input id="fullName" name="fullName" value="<%= passengerDetails.fullName %>" required />
+              </div>
+
+              <div class="input-group">
+                <label for="studentId">Student ID</label>
+                <input id="studentId" name="studentId" value="<%= passengerDetails.studentId %>" />
+              </div>
+
+              <div class="input-group">
+                <label for="email">Email address</label>
+                <input id="email" type="email" name="email" value="<%= passengerDetails.email %>" required />
+              </div>
+
+              <div class="input-group">
+                <label for="phone">Phone number</label>
+                <input id="phone" name="phone" value="<%= passengerDetails.phone %>" required />
+              </div>
+
+              <div class="input-group">
+                <label for="emergencyContactName">Emergency contact name</label>
+                <input
+                  id="emergencyContactName"
+                  name="emergencyContactName"
+                  value="<%= passengerDetails.emergencyContactName %>"
+                  required
+                />
+              </div>
+
+              <div class="input-group">
+                <label for="emergencyContactPhone">Emergency contact phone</label>
+                <input
+                  id="emergencyContactPhone"
+                  name="emergencyContactPhone"
+                  value="<%= passengerDetails.emergencyContactPhone %>"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="notes">Additional notes</label>
+              <textarea id="notes" name="notes" rows="4"><%= passengerDetails.notes %></textarea>
+            </div>
+
+            <button class="button button--primary" type="submit">Continue to payment</button>
+          </form>
+      </section>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

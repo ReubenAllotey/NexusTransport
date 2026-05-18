@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/css/main.css" />
+  </head>
+  <body class="page page-<%= page %>">
+    <%
+      const recentBookings = dashboardData.recentBookings.slice(0, 4);
+      const popularRoutes = dashboardData.routePerformance.filter((route) => route.bookings > 0).slice(0, 5);
+    %>
+    <main class="admin-dashboard">
+      <aside class="admin-dashboard__sidebar">
+        <div class="admin-dashboard__brand">Nexus Admin</div>
+
+        <nav class="admin-dashboard__nav" aria-label="Admin navigation">
+          <a class="admin-dashboard__nav-link is-active" href="/admin/dashboard">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Zm2 1V19h2.5v-6h7v6H18v-7.5L12 6.8 6 11.5Z"/></svg>
+            </span>
+            <span>Dashboard</span>
+          </a>
+          <a class="admin-dashboard__nav-link" href="/admin/buses">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+            </span>
+            <span>Bus Management</span>
+          </a>
+          <a class="admin-dashboard__nav-link" href="/admin/bookings">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v10A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10A2.5 2.5 0 0 1 5.5 5H7V3Zm11.5 7h-13v7.5a.5.5 0 0 0 .5.5h12.5a.5.5 0 0 0 .5-.5V10Zm-13-2h13V7.5a.5.5 0 0 0-.5-.5h-1V9h-2V7H9V9H7V7H6a.5.5 0 0 0-.5.5V8Z"/></svg>
+            </span>
+            <span>Bookings</span>
+          </a>
+        </nav>
+
+        <form action="/admin/logout" method="post" class="admin-dashboard__logout-wrap">
+          <button class="admin-dashboard__logout" type="submit">
+            <span class="admin-dashboard__nav-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a1 1 0 0 1 0 2H6v12h4a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5Zm6.3 3.3a1 1 0 0 1 1.4 0l4.01 4a1 1 0 0 1 0 1.4l-4 4.01a1 1 0 0 1-1.42-1.42L18.59 13H9a1 1 0 1 1 0-2h9.59l-2.3-2.29a1 1 0 0 1 0-1.41Z"/></svg>
+            </span>
+            <span>Logout</span>
+          </button>
+        </form>
+      </aside>
+
+      <section class="admin-dashboard__workspace">
+        <header class="admin-dashboard__header">
+          <button class="admin-dashboard__menu" type="button" aria-label="Toggle admin menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4V6Zm0 5h16v2H4v-2Zm0 5h16v2H4v-2Z"/></svg>
+          </button>
+
+          <div class="admin-dashboard__header-right">
+            <span class="admin-dashboard__notify">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 0 1 5 5v2.43c0 .8.32 1.56.88 2.12l.71.71c.63.63.18 1.74-.71 1.74H6.12c-.89 0-1.34-1.11-.71-1.74l.71-.71A3 3 0 0 0 7 10.43V8a5 5 0 0 1 5-5Zm0 18a3 3 0 0 1-2.82-2h5.64A3 3 0 0 1 12 21Z"/></svg>
+              <span class="admin-dashboard__notify-dot"></span>
+            </span>
+
+            <div class="admin-dashboard__user">
+              <span class="admin-dashboard__user-avatar">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Zm0-8a2 2 0 1 1-2 2 2 2 0 0 1 2-2Z"/></svg>
+              </span>
+              <span>Admin User</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="admin-dashboard__content">
+          <section class="admin-dashboard__hero">
+            <h1>Dashboard</h1>
+            <a class="admin-dashboard__action" href="/admin/buses">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+              <span>Manage Buses</span>
+            </a>
+          </section>
+
+          <section class="admin-dashboard__stats">
+            <article class="admin-dashboard__stat-card admin-dashboard__stat-card--blue">
+              <div>
+                <p>Total Buses</p>
+                <strong><%= dashboardData.totals.totalBuses %></strong>
+              </div>
+              <span class="admin-dashboard__stat-icon admin-dashboard__stat-icon--blue">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h8.8c1.05 0 1.99.66 2.34 1.64l1.54 4.36A2.5 2.5 0 0 1 21 13.5V16a1 1 0 0 1-1 1h-1.2a2.3 2.3 0 0 1-4.6 0H9.8a2.3 2.3 0 0 1-4.6 0H4a1 1 0 0 1-1-1V9.5a2 2 0 0 1 1-1.73V7.5Zm2.5-.5a.5.5 0 0 0-.5.5V8h10.45l-.75-2.1a.5.5 0 0 0-.47-.34H6.5Zm-.2 8.7a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm9.4 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM6 10v3h12.9a.5.5 0 0 0 .47-.67L18.8 10H6Z"/></svg>
+              </span>
+            </article>
+
+            <article class="admin-dashboard__stat-card admin-dashboard__stat-card--green">
+              <div>
+                <p>Total Bookings</p>
+                <strong><%= dashboardData.totals.totalBookings %></strong>
+              </div>
+              <span class="admin-dashboard__stat-icon admin-dashboard__stat-icon--green">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v10A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5v-10A2.5 2.5 0 0 1 5.5 5H7V3Zm11.5 7h-13v7.5a.5.5 0 0 0 .5.5h12.5a.5.5 0 0 0 .5-.5V10Zm-13-2h13V7.5a.5.5 0 0 0-.5-.5h-1V9h-2V7H9V9H7V7H6a.5.5 0 0 0-.5.5V8Z"/></svg>
+              </span>
+            </article>
+
+            <article class="admin-dashboard__stat-card admin-dashboard__stat-card--purple">
+              <div>
+                <p>Booked Seats</p>
+                <strong><%= dashboardData.totals.totalBookedSeats %> / <%= dashboardData.totals.totalSeatCapacity %></strong>
+              </div>
+              <span class="admin-dashboard__stat-icon admin-dashboard__stat-icon--purple">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a4 4 0 1 0-3.999-4A4 4 0 0 0 16 11Zm-8 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4ZM8 14c-.4 0-.84.03-1.31.08C4.54 14.33 1 15.29 1 18v2h5v-2c0-1.46.83-2.72 2.23-3.64A9.86 9.86 0 0 0 8 14Z"/></svg>
+              </span>
+            </article>
+
+            <article class="admin-dashboard__stat-card admin-dashboard__stat-card--amber">
+              <div>
+                <p>Occupancy Rate</p>
+                <strong><%= dashboardData.totals.occupancyRate %>%</strong>
+              </div>
+              <span class="admin-dashboard__stat-icon admin-dashboard__stat-icon--amber">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 5-5 4 4 7-8v4h2V3h-7v2h3.17L13 11.17l-4-4L2 14l2 1Z"/></svg>
+              </span>
+            </article>
+          </section>
+
+          <section class="admin-dashboard__panels">
+            <article class="admin-dashboard-card">
+              <div class="admin-dashboard-card__header">
+                <h2>Recent Bookings</h2>
+                <a href="/admin/bookings">
+                  <span>View All</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.41 7 1.42-1.41L17 11.76l-6.17 6.18-1.42-1.42L13.17 13H7v-2h6.17L9.4 7Z"/></svg>
+                </a>
+              </div>
+
+              <% if (!recentBookings.length) { %>
+                <div class="admin-dashboard-card__empty">No bookings found</div>
+              <% } else { %>
+                <div class="admin-dashboard-list admin-dashboard-list--header">
+                  <span>Passenger</span>
+                  <span>Bus</span>
+                  <span>Seat</span>
+                </div>
+
+                <div class="admin-dashboard-list-group">
+                  <% recentBookings.forEach((booking) => { %>
+                    <article class="admin-dashboard-list">
+                      <div>
+                        <strong><%= booking.passenger.fullName %></strong>
+                        <small><%= booking.passenger.email %></small>
+                      </div>
+                      <div class="admin-dashboard-list__bus">
+                        <span><%= booking.bus?.name || 'Unknown' %></span>
+                      </div>
+                      <div>
+                        <span class="admin-dashboard__seat-pill">
+                          <%= booking.seatNumber ? `Seat ${booking.seatNumber}` : 'Pending' %>
+                        </span>
+                      </div>
+                    </article>
+                  <% }) %>
+                </div>
+              <% } %>
+            </article>
+
+            <article class="admin-dashboard-card">
+              <div class="admin-dashboard-card__header">
+                <h2>Popular Routes</h2>
+                <a href="/admin/buses">
+                  <span>View All</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.41 7 1.42-1.41L17 11.76l-6.17 6.18-1.42-1.42L13.17 13H7v-2h6.17L9.4 7Z"/></svg>
+                </a>
+              </div>
+
+              <% if (!popularRoutes.length) { %>
+                <div class="admin-dashboard-card__empty admin-dashboard-card__empty--centered">
+                  No routes found
+                </div>
+              <% } else { %>
+                <div class="admin-dashboard-routes">
+                  <% popularRoutes.forEach((route) => { %>
+                    <article class="admin-dashboard-route">
+                      <strong><%= route.label %></strong>
+                      <small><%= route.bookings %> booking(s) - <%= route.revenueLabel %></small>
+                    </article>
+                  <% }) %>
+                </div>
+              <% } %>
+            </article>
+          </section>
+        </div>
+      </section>
+    </main>
+    <script src="/js/adminMenu.js"></script>
+  </body>
+</html>

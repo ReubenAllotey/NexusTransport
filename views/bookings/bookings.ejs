@@ -1,0 +1,128 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="booking-shell">
+    <div class="container">
+      <%- include('../partials/bookingStepper', { currentStep }) %>
+
+      <% if (step === 'trip') { %>
+        <section class="booking-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Trip Details</p>
+              <h2>Where are you traveling?</h2>
+            </div>
+            <p>Fill in your departure point and destination to view available buses.</p>
+          </div>
+
+          <% if (errorMessage) { %>
+            <div class="alert-banner"><%= errorMessage %></div>
+          <% } %>
+
+          <form class="booking-form" action="/booking/select-bus" method="post">
+            <div class="trip-grid trip-grid--two">
+              <div class="input-group">
+                <label for="departure">Departure</label>
+                <select id="departure" name="departure" required>
+                  <option value="">Select departure point</option>
+                  <% locations.forEach((location) => { %>
+                    <option value="<%= location %>" <%= tripDetails.departure === location ? 'selected' : '' %>>
+                      <%= location %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="destination">Destination</label>
+                <select id="destination" name="destination" required>
+                  <option value="">Select destination</option>
+                  <% locations.forEach((location) => { %>
+                    <option value="<%= location %>" <%= tripDetails.destination === location ? 'selected' : '' %>>
+                      <%= location %>
+                    </option>
+                  <% }) %>
+                </select>
+              </div>
+            </div>
+
+            <button class="button button--primary" type="submit">Find available buses</button>
+          </form>
+        </section>
+      <% } %>
+
+      <% if (step === 'bus') { %>
+        <section class="booking-bus-step">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Select Bus</p>
+              <h2>
+                <%= tripDetails.departure %> to <%= tripDetails.destination %>
+              </h2>
+            </div>
+          </div>
+
+          <% if (errorMessage) { %>
+            <div class="alert-banner"><%= errorMessage %></div>
+          <% } %>
+
+          <% if (!buses.length) { %>
+            <div class="empty-state">
+              <h3>No buses available for the selected route.</h3>
+              <p>Please try a different departure point or destination.</p>
+              <a class="button button--secondary" href="/booking">Change trip details</a>
+            </div>
+          <% } else { %>
+            <div class="bus-grid">
+              <% buses.forEach((bus) => { %>
+                <article class="bus-card">
+                  <div class="bus-card__top">
+                    <div>
+                      <p class="bus-card__eyebrow"><%= bus.departureTime %></p>
+                      <h3><%= bus.name %></h3>
+                    </div>
+                    <span class="seat-badge <%= bus.isSoldOut ? 'seat-badge--soldout' : '' %>">
+                      <%= bus.isSoldOut ? 'Sold out' : `${bus.seatsRemaining} seats left` %>
+                    </span>
+                  </div>
+
+                  <div class="detail-grid">
+                    <div>
+                      <span class="detail-label">Pickup</span>
+                      <strong><%= bus.pickup %></strong>
+                    </div>
+                    <div>
+                      <span class="detail-label">Duration</span>
+                      <strong><%= bus.duration %></strong>
+                    </div>
+                    <div>
+                      <span class="detail-label">Price</span>
+                      <strong><%= bus.priceLabel %></strong>
+                    </div>
+                  </div>
+
+                  <div class="feature-row">
+                    <% bus.features.forEach((feature) => { %>
+                      <span><%= feature %></span>
+                    <% }) %>
+                  </div>
+
+                  <form action="/passenger" method="post">
+                    <input type="hidden" name="departure" value="<%= tripDetails.departure %>" />
+                    <input type="hidden" name="destination" value="<%= tripDetails.destination %>" />
+                    <input type="hidden" name="busId" value="<%= bus.id %>" />
+                    <button class="button button--primary" type="submit" <%= bus.isSoldOut ? 'disabled' : '' %>>
+                      Continue with this bus
+                    </button>
+                  </form>
+                </article>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

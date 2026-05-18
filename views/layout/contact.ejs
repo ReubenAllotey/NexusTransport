@@ -1,0 +1,133 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="container contact-hero">
+    <div class="contact-hero__copy">
+      <p class="eyebrow">Contact Support</p>
+      <h2>Contact Support</h2>
+      <p>
+        Have questions or need assistance? We're here to help. Reach out to our
+        team through any of the channels below.
+      </p>
+      <div class="contact-hero__meta">
+        <span>Fast replies</span>
+        <span>24/7 support</span>
+        <span>Student-friendly help</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="container contact-layout">
+    <div class="contact-info-grid">
+      <article class="contact-card">
+        <p class="contact-card__eyebrow">Call Us</p>
+        <h3>Speak to our customer service team</h3>
+        <p>Our customer service team is available 24/7.</p>
+        <a href="tel:0534048292">0534048292</a>
+      </article>
+
+      <article class="contact-card">
+        <p class="contact-card__eyebrow">Mail Us</p>
+        <h3>Send us an email anytime</h3>
+        <p>Send us an email and we'll respond as soon as possible.</p>
+        <a href="mailto:reubenallotey434@gmail.com">reubenallotey434@gmail.com</a>
+      </article>
+
+      <article class="contact-card">
+        <p class="contact-card__eyebrow">Visit Us</p>
+        <h3>Meet us at our office</h3>
+        <p>Our main office is located at:</p>
+        <span>Boadi-Kumasi</span>
+      </article>
+    </div>
+
+    <section class="contact-form-card">
+      <div class="contact-form-card__heading">
+        <p class="eyebrow">Send Us a Message</p>
+        <h2>Tell us what you need help with.</h2>
+        <p>Share your booking issue, travel question, or support request and our team will follow up.</p>
+      </div>
+
+      <form class="contact-form" action="">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="Name" required />
+
+        <label for="email">Email</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          placeholder="Enter email"
+          required
+        />
+
+        <label for="tel">Telephone Number</label>
+        <input
+          id="tel"
+          name="telephone"
+          type="tel"
+          placeholder="Enter phone number"
+          required
+        />
+
+        <label for="message">Message</label>
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Leave a message"
+          rows="6"
+        ></textarea>
+
+        <button
+          class="button button--primary contact-form__submit"
+          type="submit"
+        >
+          Send Message
+        </button>
+      </form>
+    </section>
+  </section>
+
+  <section class="container contact-faq">
+    <div class="section-heading">
+      <p class="eyebrow">Frequently Asked Questions</p>
+      <h2>Find quick answers to common questions about our services.</h2>
+    </div>
+
+    <div class="contact-faq__grid">
+      <article class="faq-card">
+        <h3>How do I book a ticket?</h3>
+        <p>
+          You can book a ticket online through our website, by calling our
+          customer service, or by visiting any of our offices.
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h3>How much luggage can I bring?</h3>
+        <p>
+          Each passenger is allowed one large suitcase and one carry-on bag.
+          Additional luggage may incur extra charges.
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h3>What is your refund policy?</h3>
+        <p>
+          Tickets can be refunded up to 24 hours before departure with a 10%
+          service charge. No refunds are available within 24 hours of departure.
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h3>Do you offer group discounts?</h3>
+        <p>
+          Yes, we offer discounts for groups of 10 or more passengers traveling
+          together. Please contact our customer service for details.
+        </p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

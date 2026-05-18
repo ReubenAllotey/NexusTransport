@@ -1,0 +1,192 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="booking-shell">
+    <div class="container">
+      <div class="booking-hero">
+        <p class="eyebrow">Payment</p>
+        <h1>Complete payment to reserve a seat.</h1>
+        <p>Your seat is assigned immediately after Paystack confirms the mobile money transaction.</p>
+      </div>
+
+      <%- include('../partials/bookingStepper', { currentStep }) %>
+
+      <section class="booking-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Mobile Money Payment</p>
+              <h2><%= paymentRequest ? 'Authorize the prompt on your phone' : 'Enter your momo number' %></h2>
+            </div>
+          </div>
+
+          <% if (errorMessage) { %>
+            <div class="alert-banner"><%= errorMessage %></div>
+          <% } %>
+
+          <% if (!paymentRequest) { %>
+            <div class="payment-summary">
+              <div class="payment-summary__row">
+                <span>Passenger</span>
+                <strong><%= booking.passenger.fullName %></strong>
+              </div>
+              <div class="payment-summary__row">
+                <span>Email</span>
+                <strong><%= booking.passenger.email %></strong>
+              </div>
+              <div class="payment-summary__row">
+                <span>Route</span>
+                <strong><%= booking.trip.departure %> to <%= booking.trip.destination %></strong>
+              </div>
+              <div class="payment-summary__row">
+                <span>Bus</span>
+                <strong><%= booking.bus.name %> at <%= booking.bus.departureTime %></strong>
+              </div>
+              <div class="payment-summary__row payment-summary__row--total">
+                <span>Total amount</span>
+                <strong><%= booking.amountLabel %></strong>
+              </div>
+            </div>
+
+            <form class="booking-form" action="/payment/mobile-money" method="post">
+              <input type="hidden" name="bookingId" value="<%= booking.id %>" />
+
+              <div class="trip-grid trip-grid--two">
+                <div class="input-group">
+                  <label for="phone">Mobile money number</label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    value="<%= paymentForm.phone %>"
+                    placeholder="024 000 0000"
+                    required
+                  />
+                </div>
+
+                <div class="input-group">
+                  <label for="provider">Provider</label>
+                  <select id="provider" name="provider" required>
+                    <% mobileMoneyProviders.forEach((item) => { %>
+                      <option value="<%= item.value %>" <%= paymentForm.provider === item.value ? 'selected' : '' %>>
+                        <%= item.label %>
+                      </option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+
+              <button class="button button--primary" type="submit">Send payment prompt</button>
+            </form>
+          <% } else { %>
+            <div class="prompt-panel">
+              <div class="prompt-panel__badge">Prompt sent</div>
+              <h3>Check your phone and approve the payment.</h3>
+              <p class="prompt-panel__message">
+                <%= paymentRequest.displayText || 'Please complete authorization process on your mobile phone.' %>
+              </p>
+
+              <div class="payment-summary">
+                <div class="payment-summary__row">
+                  <span>Reference</span>
+                  <strong><%= paymentRequest.reference %></strong>
+                </div>
+                <div class="payment-summary__row">
+                  <span>Mobile number</span>
+                  <strong><%= paymentForm.phone %></strong>
+                </div>
+                <div class="payment-summary__row payment-summary__row--total">
+                  <span>Status</span>
+                  <strong id="payment-status-text">Waiting for authorization</strong>
+                </div>
+              </div>
+
+              <div class="prompt-panel__actions">
+                <button class="button button--primary" id="check-status-button" type="button">
+                  I have approved it
+                </button>
+                <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>">
+                  Check confirmation page
+                </a>
+              </div>
+
+              <p class="prompt-panel__hint" id="payment-status-hint">
+                We will keep checking Paystack until the transaction is confirmed.
+              </p>
+            </div>
+
+            <script>
+              (() => {
+                const bookingId = <%- JSON.stringify(booking.id) %>;
+                const reference = <%- JSON.stringify(paymentRequest.reference) %>;
+                const statusText = document.getElementById("payment-status-text");
+                const statusHint = document.getElementById("payment-status-hint");
+                const checkButton = document.getElementById("check-status-button");
+                let pollHandle = null;
+                let attemptCount = 0;
+                let isChecking = false;
+
+                async function checkStatus() {
+                  if (isChecking) {
+                    return;
+                  }
+
+                  isChecking = true;
+                  attemptCount += 1;
+
+                  try {
+                    const response = await fetch(
+                      `/payment/status?bookingId=${encodeURIComponent(bookingId)}&reference=${encodeURIComponent(reference)}`,
+                      {
+                        headers: {
+                          Accept: "application/json",
+                        },
+                      },
+                    );
+                    const payload = await response.json();
+
+                    if (payload.status === "success" && payload.redirectUrl) {
+                      statusText.textContent = "Payment confirmed";
+                      statusHint.textContent = "Redirecting to your booking confirmation now.";
+                      window.location.assign(payload.redirectUrl);
+                      return;
+                    }
+
+                    if (payload.status === "failed") {
+                      statusText.textContent = "Payment failed";
+                      statusHint.textContent = payload.message || "The transaction was not approved.";
+                      window.clearInterval(pollHandle);
+                      return;
+                    }
+
+                    if (payload.status === "error") {
+                      statusHint.textContent = payload.message || "We could not confirm the transaction yet.";
+                    } else {
+                      statusText.textContent = "Waiting for authorization";
+                      statusHint.textContent =
+                        payload.message ||
+                        "Approve the payment prompt on your phone, then we will confirm the transaction.";
+                    }
+
+                    if (attemptCount >= 30) {
+                      window.clearInterval(pollHandle);
+                      statusHint.textContent =
+                        "We stopped automatic checks for now. After approving on your phone, click 'I have approved it' to check again.";
+                    }
+                  } catch (error) {
+                    statusHint.textContent = "We could not reach the payment checker. Please try again shortly.";
+                  } finally {
+                    isChecking = false;
+                  }
+                }
+
+                checkButton.addEventListener("click", checkStatus);
+                pollHandle = window.setInterval(checkStatus, 6000);
+                checkStatus();
+              })();
+            </script>
+          <% } %>
+      </section>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

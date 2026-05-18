@@ -20,6 +20,8 @@ import {
 import { generateReceiptPdfBuffer } from "../services/ticketPdfService.js";
 
 const router = express.Router();
+const DEFAULT_WHATSAPP_GROUP_URL =
+  "https://chat.whatsapp.com/F4cIjlfi7PsAmHHi2My8nc?mode=gi_t";
 const mobileMoneyProviders = [
   { value: "mtn", label: "MTN Mobile Money" },
   { value: "atl", label: "AirtelTigo Money" },
@@ -86,7 +88,9 @@ function renderConfirmationStep(
     currentStep: 5,
     booking,
     receiptNotice,
-    whatsappGroupUrl: String(process.env.WHATSAPP_GROUP_URL || "").trim(),
+    whatsappGroupUrl: String(
+      process.env.WHATSAPP_GROUP_URL || DEFAULT_WHATSAPP_GROUP_URL,
+    ).trim(),
   });
 }
 

@@ -8,6 +8,16 @@ function ensurePaystackConfigured() {
   }
 }
 
+function mapChargeResponse(payload) {
+  return {
+    status: payload.data.status,
+    reference: payload.data.reference,
+    displayText: payload.data.display_text,
+    gatewayResponse: payload.data.gateway_response,
+    message: payload.message || payload.data.gateway_response || null,
+  };
+}
+
 async function sendPaystackRequest(url, options = {}) {
   ensurePaystackConfigured();
 
@@ -83,12 +93,19 @@ async function chargeMobileMoney({ booking, phone, provider }) {
     }),
   });
 
-  return {
-    status: payload.data.status,
-    reference: payload.data.reference,
-    displayText: payload.data.display_text,
-    gatewayResponse: payload.data.gateway_response,
-  };
+  return mapChargeResponse(payload);
+}
+
+async function submitPaymentOtp({ otp, reference }) {
+  const payload = await sendPaystackRequest("https://api.paystack.co/charge/submit_otp", {
+    method: "POST",
+    body: JSON.stringify({
+      otp,
+      reference,
+    }),
+  });
+
+  return mapChargeResponse(payload);
 }
 
 async function verifyPayment(reference) {
@@ -122,4 +139,10 @@ function validateVerifiedPayment(booking, payment) {
   }
 }
 
-export { chargeMobileMoney, initializePayment, validateVerifiedPayment, verifyPayment };
+export {
+  chargeMobileMoney,
+  initializePayment,
+  submitPaymentOtp,
+  validateVerifiedPayment,
+  verifyPayment,
+};

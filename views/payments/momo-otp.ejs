@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+
+<main class="simple-page">
+  <section class="booking-shell">
+    <div class="container">
+      <div class="booking-hero">
+        <p class="eyebrow">Payment</p>
+        <h1>Enter the OTP to continue payment.</h1>
+        <p>Paystack sent a one-time password for this transaction. Submit it here before the final mobile money approval prompt.</p>
+      </div>
+
+      <%- include('../partials/bookingStepper', { currentStep }) %>
+
+      <section class="booking-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">OTP Verification</p>
+            <h2>Confirm the code from your phone</h2>
+          </div>
+        </div>
+
+        <% if (errorMessage) { %>
+          <div class="alert-banner"><%= errorMessage %></div>
+        <% } %>
+
+        <div class="prompt-panel">
+          <div class="prompt-panel__badge">OTP required</div>
+          <h3>We need one more step before the final payment prompt.</h3>
+          <p class="prompt-panel__message">
+            <%= paymentRequest.displayText || 'Enter the OTP sent to your phone to continue the mobile money payment.' %>
+          </p>
+
+          <div class="payment-summary">
+            <div class="payment-summary__row">
+              <span>Reference</span>
+              <strong><%= paymentRequest.reference %></strong>
+            </div>
+            <div class="payment-summary__row">
+              <span>Mobile number</span>
+              <strong><%= paymentForm.phone %></strong>
+            </div>
+            <div class="payment-summary__row payment-summary__row--total">
+              <span>Amount</span>
+              <strong><%= booking.amountLabel %></strong>
+            </div>
+          </div>
+
+          <form class="booking-form" action="/payment/mobile-money/otp" method="post">
+            <input type="hidden" name="bookingId" value="<%= booking.id %>" />
+            <input type="hidden" name="reference" value="<%= paymentRequest.reference %>" />
+            <input type="hidden" name="displayText" value="<%= paymentRequest.displayText || '' %>" />
+
+            <div class="trip-grid trip-grid--two">
+              <div class="input-group">
+                <label for="otp">OTP code</label>
+                <input
+                  id="otp"
+                  name="otp"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  placeholder="Enter OTP"
+                  required
+                />
+              </div>
+
+              <div class="input-group">
+                <label for="provider-readonly">Provider</label>
+                <input
+                  id="provider-readonly"
+                  value="<%= mobileMoneyProviders.find((item) => item.value === paymentForm.provider)?.label || paymentForm.provider %>"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <div class="prompt-panel__actions">
+              <button class="button button--primary" type="submit">Submit OTP</button>
+              <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>">
+                Check confirmation page
+              </a>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

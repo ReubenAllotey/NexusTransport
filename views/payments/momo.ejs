@@ -15,7 +15,7 @@
           <div class="panel-heading">
             <div>
               <p class="eyebrow">Mobile Money Payment</p>
-              <h2><%= paymentRequest ? 'Authorize the prompt on your phone' : 'Enter your momo number' %></h2>
+              <h2><%= paymentRequest ? 'Approve the final prompt on your phone' : 'Enter your momo number' %></h2>
             </div>
           </div>
 
@@ -79,7 +79,7 @@
           <% } else { %>
             <div class="prompt-panel">
               <div class="prompt-panel__badge">Prompt sent</div>
-              <h3>Check your phone and approve the payment.</h3>
+              <h3>Check your phone and approve the final payment prompt.</h3>
               <p class="prompt-panel__message">
                 <%= paymentRequest.displayText || 'Please complete authorization process on your mobile phone.' %>
               </p>

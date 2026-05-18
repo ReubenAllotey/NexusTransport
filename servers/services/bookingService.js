@@ -16,6 +16,13 @@ const defaultAdminBuses = [
 ];
 
 let defaultBusesEnsured = false;
+let cachedLocations = [
+  "Kumasi KNUST Campus",
+  "Accra-Madina",
+  "Accra-Circle",
+  "Koforidua",
+  "Tema",
+];
 
 function createBookingId() {
   return `BK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
@@ -295,7 +302,10 @@ function uniqueValues(values) {
 
 function throwIfError(error, fallbackMessage) {
   if (error) {
-    throw new Error(error.message || fallbackMessage);
+    const causeMessage = error?.cause?.message
+      ? ` Caused by: ${error.cause.message}`
+      : "";
+    throw new Error((error.message || fallbackMessage) + causeMessage);
   }
 }
 
@@ -685,13 +695,30 @@ async function ensureDefaultBuses() {
 }
 
 async function getLocations() {
-  const { data, error } = await getSupabase()
-    .from("locations")
-    .select("name")
-    .order("name", { ascending: true });
+  try {
+    const { data, error } = await getSupabase()
+      .from("locations")
+      .select("name")
+      .order("name", { ascending: true });
 
-  throwIfError(error, "Unable to load locations.");
-  return (data ?? []).map((row) => row.name);
+    throwIfError(error, "Unable to load locations.");
+    const locations = (data ?? []).map((row) => row.name).filter(Boolean);
+
+    if (locations.length) {
+      cachedLocations = locations;
+    }
+
+    return locations.length ? locations : cachedLocations;
+  } catch (error) {
+    if (cachedLocations.length) {
+      console.warn(
+        `[bookingService] Falling back to cached locations after Supabase fetch failure: ${error.message || error}`,
+      );
+      return cachedLocations;
+    }
+
+    throw error;
+  }
 }
 
 async function listAdminBuses() {

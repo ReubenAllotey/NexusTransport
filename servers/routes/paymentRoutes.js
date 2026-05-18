@@ -17,6 +17,7 @@ import {
   resendReceiptEmail,
   sendReceiptEmailIfNeeded,
 } from "../services/receiptService.js";
+import { generateReceiptPdfBuffer } from "../services/ticketPdfService.js";
 
 const router = express.Router();
 const mobileMoneyProviders = [
@@ -85,6 +86,7 @@ function renderConfirmationStep(
     currentStep: 5,
     booking,
     receiptNotice,
+    whatsappGroupUrl: String(process.env.WHATSAPP_GROUP_URL || "").trim(),
   });
 }
 
@@ -109,6 +111,55 @@ function normalizePaymentRequest(payment, fallbackMessage) {
       payment.message ||
       fallbackMessage,
   };
+}
+
+async function processMobileMoneyCharge(res, booking, { phone, provider }) {
+  const bookingWithPaymentDetails = await setBookingPaymentDetails(booking.id, {
+    phone,
+    provider,
+  });
+
+  const payment = await chargeMobileMoney({
+    booking: bookingWithPaymentDetails,
+    phone,
+    provider,
+  });
+
+  await attachPaymentReference(booking.id, payment.reference, {
+    channel: "mobile_money",
+    mobileMoneyProvider: provider,
+    mobileMoneyPhone: phone,
+    status: payment.status === "success" ? "success" : "pending",
+    gatewayResponse: payment.gatewayResponse,
+    rawPayload: payment,
+  });
+
+  if (payment.status === "success") {
+    return confirmAndRenderBooking(res, bookingWithPaymentDetails, {
+      ...payment,
+      channel: "mobile_money",
+    });
+  }
+
+  if (payment.status === "send_otp") {
+    return renderOtpStep(
+      res,
+      (await getBookingById(booking.id)) || bookingWithPaymentDetails,
+      normalizePaymentRequest(
+        payment,
+        "Enter the OTP sent to your phone so we can continue with the mobile money charge.",
+      ),
+    );
+  }
+
+  return renderPromptStep(
+    res,
+    (await getBookingById(booking.id)) || bookingWithPaymentDetails,
+    normalizePaymentRequest(
+      payment,
+      "Approve the final payment prompt on your phone to complete the transaction.",
+    ),
+  );
 }
 
 router.post("/initialize", async (req, res, next) => {
@@ -166,57 +217,50 @@ router.post("/mobile-money", async (req, res, next) => {
       });
     }
 
-    const bookingWithPaymentDetails = await setBookingPaymentDetails(booking.id, {
-      phone,
-      provider,
-    });
-
-    const payment = await chargeMobileMoney({
-      booking: bookingWithPaymentDetails,
-      phone,
-      provider,
-    });
-
-    await attachPaymentReference(booking.id, payment.reference, {
-      channel: "mobile_money",
-      mobileMoneyProvider: provider,
-      mobileMoneyPhone: phone,
-      status: payment.status === "success" ? "success" : "pending",
-      gatewayResponse: payment.gatewayResponse,
-      rawPayload: payment,
-    });
-
-    if (payment.status === "success") {
-      return confirmAndRenderBooking(res, bookingWithPaymentDetails, {
-        ...payment,
-        channel: "mobile_money",
-      });
-    }
-
-    if (payment.status === "send_otp") {
-      return renderOtpStep(
-        res,
-        (await getBookingById(booking.id)) || bookingWithPaymentDetails,
-        normalizePaymentRequest(
-          payment,
-          "Enter the OTP sent to your phone so we can continue with the mobile money charge.",
-        ),
-      );
-    }
-
-    return renderPromptStep(
-      res,
-      (await getBookingById(booking.id)) || bookingWithPaymentDetails,
-      normalizePaymentRequest(
-        payment,
-        "Approve the final payment prompt on your phone to complete the transaction.",
-      ),
-    );
+    return processMobileMoneyCharge(res, booking, { phone, provider });
   } catch (error) {
     return renderPaymentStep(
       res,
       (await getBookingById(req.body.bookingId)) || null,
       error.message || "Unable to process payment right now.",
+      502,
+    );
+  }
+});
+
+router.post("/mobile-money/otp/resend", async (req, res) => {
+  const booking = await getBookingById(req.body.bookingId);
+
+  if (!booking) {
+    return res.redirect("/booking");
+  }
+
+  const phone = String(booking.paymentPhone ?? booking.passenger?.phone ?? "").trim();
+  const provider = String(booking.paymentProvider ?? "").trim().toLowerCase();
+  const providerIsValid = mobileMoneyProviders.some((item) => item.value === provider);
+
+  if (!phone || !providerIsValid) {
+    return renderPaymentStep(
+      res,
+      booking,
+      "We need a valid mobile money number and provider before sending the OTP again.",
+      400,
+    );
+  }
+
+  try {
+    return await processMobileMoneyCharge(res, booking, { phone, provider });
+  } catch (error) {
+    return renderOtpStep(
+      res,
+      booking,
+      {
+        reference: booking.paymentReference,
+        status: "send_otp",
+        displayText:
+          "We could not send a fresh OTP right now. Please try again shortly.",
+      },
+      error.message || "Unable to send the OTP again right now.",
       502,
     );
   }
@@ -424,6 +468,33 @@ router.get("/confirmation/:bookingId", async (req, res, next) => {
         : null;
 
     return renderConfirmationStep(res, booking, { receiptNotice });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get("/confirmation/:bookingId/receipt", async (req, res, next) => {
+  try {
+    const booking = await getBookingById(req.params.bookingId);
+
+    if (!booking || booking.status !== "confirmed") {
+      return res.redirect("/booking");
+    }
+
+    const safeFileName = `nexus-transport-ticket-${booking.id}.pdf`
+      .replace(/[^a-z0-9.-]+/gi, "-")
+      .toLowerCase();
+    const pdfBuffer = await generateReceiptPdfBuffer(booking);
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${safeFileName}"`,
+    );
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Length", String(pdfBuffer.length));
+
+    return res.send(pdfBuffer);
   } catch (error) {
     next(error);
   }

@@ -160,4 +160,9 @@ async function sendBookingReceiptEmail(booking) {
   };
 }
 
-export { isReceiptEmailConfigured, sendBookingReceiptEmail };
+export {
+  buildReceiptEmailHtml,
+  buildReceiptEmailText,
+  isReceiptEmailConfigured,
+  sendBookingReceiptEmail,
+};

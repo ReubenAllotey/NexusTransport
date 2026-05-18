@@ -75,9 +75,14 @@
 
             <div class="prompt-panel__actions">
               <button class="button button--primary" type="submit">Submit OTP</button>
-              <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>">
-                Check confirmation page
-              </a>
+            </div>
+          </form>
+
+          <form class="booking-form booking-form--inline" action="/payment/mobile-money/otp/resend" method="post">
+            <input type="hidden" name="bookingId" value="<%= booking.id %>" />
+
+            <div class="prompt-panel__actions">
+              <button class="button button--secondary" type="submit">Send OTP again</button>
             </div>
           </form>
         </div>

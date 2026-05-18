@@ -68,12 +68,22 @@
 
           <div class="confirmation-actions">
             <a class="button button--primary" href="/booking">Book another trip</a>
+            <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>/receipt">
+              Download receipt
+            </a>
             <form action="/payment/confirmation/<%= booking.id %>/resend-receipt" method="post">
               <button class="button button--secondary" type="submit">Resend receipt email</button>
             </form>
-            <a class="button button--secondary" href="/payment/confirmation/<%= booking.id %>">
-              View confirmation
-            </a>
+            <% if (whatsappGroupUrl) { %>
+              <a
+                class="button button--secondary"
+                href="<%= whatsappGroupUrl %>"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join WhatsApp group
+              </a>
+            <% } %>
           </div>
         </div>
       </section>

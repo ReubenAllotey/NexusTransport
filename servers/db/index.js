@@ -14,6 +14,52 @@ const REQUIRED_TABLES = [
 let supabase;
 let schemaValidated = false;
 
+function sleep(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function shouldRetryFetch(error, method, attempt) {
+  const normalizedMethod = String(method || "GET").toUpperCase();
+  const isRetryableMethod = ["GET", "HEAD", "OPTIONS"].includes(normalizedMethod);
+  const errorCode = error?.cause?.code || error?.code || "";
+  const isAbortError =
+    error?.name === "AbortError" ||
+    errorCode === "ABORT_ERR";
+  const isTransientNetworkError =
+    error?.name === "TypeError" ||
+    [
+      "ECONNRESET",
+      "ECONNREFUSED",
+      "ETIMEDOUT",
+      "ENETUNREACH",
+      "EHOSTUNREACH",
+      "EAI_AGAIN",
+    ].includes(errorCode);
+
+  return isRetryableMethod && !isAbortError && isTransientNetworkError && attempt < 2;
+}
+
+async function retryingFetch(input, init = {}) {
+  const requestFetch = fetch.bind(globalThis);
+  const method = init?.method || "GET";
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await requestFetch(input, init);
+    } catch (error) {
+      if (!shouldRetryFetch(error, method, attempt)) {
+        throw error;
+      }
+
+      await sleep(300 * (attempt + 1));
+    }
+  }
+
+  return requestFetch(input, init);
+}
+
 function getSupabaseConfig() {
   return {
     url: String(process.env.SUPABASE_URL ?? "").trim(),
@@ -49,6 +95,9 @@ function getSupabase() {
       auth: {
         autoRefreshToken: false,
         persistSession: false,
+      },
+      global: {
+        fetch: retryingFetch,
       },
     });
   }

@@ -13,7 +13,7 @@
   "license": "ISC",
   "author": "Reuben",
   "type": "module",
-  "main": "index.js",
+  "main": "servers/server.js",
   "scripts": {
     "start": "node servers/server.js",
     "dev": "node --watch servers/server.js",

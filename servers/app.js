@@ -100,7 +100,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "..", "public")));
 
-app.locals.brandName = "Nexus Transport ";
+app.locals.brandName = "Nexus Travels ";
 app.locals.currentYear = new Date().getFullYear();
 
 app.get("/", async (req, res, next) => {
